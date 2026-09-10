@@ -36,3 +36,17 @@ dash_cooldown = 0;
 dash_cooldown_max = 20; // tempo até poder dar dash de novo
 dash_dir_x = 0;
 dash_dir_y = 0;
+
+// ===== VIDA / COMBATE =====
+hp_max      = 5;
+hp          = hp_max;
+iframes_max = 60;   // ~1 segundo invencível depois de levar dano
+iframes     = 0;
+flash_time  = 10;   // frames piscando de branco
+flash_timer = 0;
+hitstun_max = 14;   // frames sem controle enquanto o knockback acontece
+hitstun     = 0;
+
+// ponto de respawn (onde o player começou na room)
+spawn_x = x;
+spawn_y = y;

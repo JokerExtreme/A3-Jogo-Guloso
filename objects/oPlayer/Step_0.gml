@@ -1,3 +1,25 @@
+// --- TIMERS DE COMBATE ---
+if (iframes > 0)     iframes--;
+if (flash_timer > 0) flash_timer--;
+if (hitstun > 0)     hitstun--;
+
+// --- MORREU OU CAIU NO VAZIO: volta pro início ---
+if (hp <= 0 || y > room_height + 256) {
+    x           = spawn_x;
+    y           = spawn_y;
+    hsp         = 0;
+    vsp         = 0;
+    hp          = hp_max;
+    iframes     = iframes_max;
+    flash_timer = flash_time;
+    hitstun     = 0;
+    is_dashing  = false;
+    dash_timer  = 0;
+    dash_cooldown = 0;
+    jump_count  = 0;
+    exit;
+}
+
 // --- INPUT ---
 var _left = keyboard_check(vk_left) || keyboard_check(ord("A"));
 var _right = keyboard_check(vk_right) || keyboard_check(ord("D"));
@@ -7,6 +29,17 @@ var _jump_pressed = keyboard_check_pressed(vk_space);
 var _jump_released = keyboard_check_released(vk_space);
 var _dash_pressed = keyboard_check_pressed(vk_shift);
 var _move = _right - _left;
+
+// --- ATORDOADO: perde o controle enquanto o empurrão do dano acontece ---
+if (hitstun > 0) {
+    _left = false;  _right = false;
+    _up   = false;  _down  = false;
+    _jump_pressed = false;
+    _jump_released = false;
+    _dash_pressed = false;
+    _move = 0;
+    is_dashing = false;
+}
 
 // --- GROUND CHECK ---
 var _on_ground = place_meeting(x, y+1, oGround);
