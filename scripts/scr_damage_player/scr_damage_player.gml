@@ -6,6 +6,16 @@ function scr_damage_player(_amount, _source_x) {
             exit; // já invencível (dash ou i-frames), ignora o dano
         }
 
+        // ESCUDO DE VENTO (prêmio do puzzle da Fase 2): anula o ataque e
+        // gasta uma carga. Dá os mesmos i-frames de um dano normal — sem
+        // isso, a fumaça do Cagliostro, que tenta acertar TODO frame,
+        // gastaria as 3 cargas em 3 frames seguidos.
+        if (scr_escudo_vento_ativo()) {
+            scr_escudo_vento_bloquear(_source_x);
+            hp_invuln_timer = hp_invuln_time;
+            exit;
+        }
+
         hp -= _amount;
         hp_invuln_timer = hp_invuln_time;
 

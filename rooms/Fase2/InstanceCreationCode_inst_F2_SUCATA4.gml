@@ -1,0 +1,1 @@
+tipo = SUCATA_CANO;

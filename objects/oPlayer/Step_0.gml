@@ -15,15 +15,59 @@ var _heavy_pressed = keyboard_check_pressed(ord("R"));
 var _throw_pressed = mouse_check_button_pressed(mb_right);
 var _move = _right - _left;
 
+<<<<<<< Updated upstream
 if (keyboard_check_pressed(ord("Q"))) {
     scr_switch_weapon(1);
 }
 
+=======
+>>>>>>> Stashed changes
 // =========================================================
-// --- TRAVA DE MOVIMENTO DURANTE O DIÁLOGO ---
+// --- TRAVA DE MOVIMENTO: DIÁLOGO E CUTSCENES ---
+//
+// O oStageTransition, o oPhaseTransition e o oPhase2Landing ligam
+// global.player_cutscene_locked pra prender o jogador enquanto a
+// cena roda. Até agora ninguém lia esse flag, então dava pra andar,
+// atacar e trocar de arma no meio da transição.
+//
+// O variable_global_exists() é por segurança: se o jogo começar numa
+// room que nunca passou por uma cutscene, o flag pode ainda não
+// existir, e ler um global inexistente derruba o jogo.
+//
+// E por que exigir que a cutscene ainda ESTEJA na sala?
+// Porque o flag é só um aviso, não o dono da trava. O oPhaseTransition
+// liga ele e troca de room na mesma linha, contando com o
+// oPhase2Landing pra desligar do outro lado. Se por qualquer motivo
+// aquele objeto não nascer, o flag fica ligado pra sempre — e sem
+// esta checagem o jogador ficaria congelado sem ninguém pra soltar.
+// Assim a trava vale enquanto existir uma cena de verdade na sala.
+//
+// A troca de arma (Q) ficava ACIMA desta trava e por isso também
+// passava durante a cena. Agora ela está embaixo, junto do resto.
 // =========================================================
+<<<<<<< Updated upstream
 if (instance_exists(obj_dialogo)) {
+=======
+var _cutscene_travada = variable_global_exists("player_cutscene_locked")
+                     && global.player_cutscene_locked
+                     && (instance_exists(oStageTransition)
+                      || instance_exists(oPhase2Landing)
+                      || instance_exists(oPhaseTransition));
+
+if (instance_exists(obj_dialogo) || _cutscene_travada) {
+>>>>>>> Stashed changes
     hsp = 0;
+
+    // A queda de entrada da Fase 2 é animada pelo oPhase2Landing, que
+    // escreve o y do jogador frame a frame. Se a gravidade daqui também
+    // mexesse no y, os dois brigariam pela mesma posição. Então nesse
+    // caso a gente só segura a velocidade e deixa a cena mandar.
+    if (instance_exists(oPhase2Landing)) {
+        vsp = 0;
+        state = "idle";
+        sprite_index = (facing == "right") ? player_right_idle : player_left_idle;
+        exit;
+    }
 
     var _on_ground_dialog = place_meeting(x, y + 1, oGround) || place_meeting(x, y + 1, oWall);
     if (!_on_ground_dialog) {
@@ -33,7 +77,8 @@ if (instance_exists(obj_dialogo)) {
     }
 
     if (place_meeting(x, y + vsp, oGround) || place_meeting(x, y + vsp, oWall)) {
-        while (!(place_meeting(x, y + sign(vsp), oGround) || place_meeting(x, y + sign(vsp), oWall))) {
+        repeat (ceil(abs(vsp))) {   // com limite: veja o comentário da colisão de lado
+            if (place_meeting(x, y + sign(vsp), oGround) || place_meeting(x, y + sign(vsp), oWall)) break;
             y += sign(vsp);
         }
         vsp = 0;
@@ -47,6 +92,11 @@ if (instance_exists(obj_dialogo)) {
 }
 // =========================================================
 
+// --- TROCA DE ARMA ---
+if (keyboard_check_pressed(ord("Q"))) {
+    scr_switch_weapon(1);
+}
+
 // --- DIRECTION BUFFER ---
 if (keyboard_check_pressed(vk_right) || keyboard_check_pressed(ord("D"))) {
     dir_buffer_dir = 1;
@@ -58,6 +108,14 @@ if (keyboard_check_pressed(vk_right) || keyboard_check_pressed(ord("D"))) {
     dir_buffer_counter = max(dir_buffer_counter - 1, 0);
 }
 var _effective_move = (dir_buffer_counter > 0) ? dir_buffer_dir : _move;
+
+// --- DENTRO DA ÁGUA? ---
+// Calculado aqui, ANTES do pulo, porque o bloco do pulo precisa saber:
+// na água o pulo normal (e o pulo duplo) não valem, senão daria pra
+// escalar o lago inteiro apertando espaço. A natação em si está mais
+// pra baixo, depois da gravidade.
+was_underwater = is_underwater;
+is_underwater = scr_ponto_na_agua(x, y - 8);   // y - 8 = mais ou menos o peito
 
 // --- GROUND CHECK ---
 var _on_ground = place_meeting(x, y + 1, oGround) || place_meeting(x, y + 1, oWall);
@@ -382,13 +440,51 @@ if (is_dashing) {
 
     // --- GRAVIDADE ---
     vsp = is_wall_sliding ? min(vsp + grav, wall_slide_speed) : min(vsp + grav, max_fall);
+<<<<<<< Updated upstream
+=======
+}
+
+// ============================
+//  ÁGUA — SÓ O VISUAL
+//
+//  A natação foi removida. O lago da Room1 (oLakeEffect em x=980) cobre
+//  x 980..2132 e y 1100..1728: isso engloba o corredor de baixo entre as
+//  duas portas E a placa de x=1354, que é uma das 4 que abrem a passagem
+//  pro boss. Aquele lago é CENÁRIO (desenhado em depth 250, atrás de
+//  tudo), não um tanque pra nadar — virar volume físico afogava o
+//  caminho principal da fase e travava o progresso.
+//
+//  O que fica: o is_underwater continua sendo calculado lá em cima,
+//  porque o Draw_0 usa ele pra pintar o player de verde e soltar as
+//  bolhas. O movimento dentro do lago é o normal de novo: anda, pula e
+//  dá dash igual em terra firme.
+// ============================
+if (is_underwater && !was_underwater) {
+    scr_respingo_agua(x, y - 8, 1);   // respingo ao entrar, sem efeito na física
+>>>>>>> Stashed changes
 }
 
 // ============================
 // COLISÃO
 // ============================
+<<<<<<< Updated upstream
 if (place_meeting(x + hsp, y - 4, oGround) || place_meeting(x + hsp, y - 4, oWall)) {
     while (!(place_meeting(x + sign(hsp), y - 4, oGround) || place_meeting(x + sign(hsp), y - 4, oWall))) {
+=======
+// Os laços de "andar 1px por vez até encostar" têm LIMITE (repeat em vez
+// de while). Antes eram while sem limite, e existe um caso em que nunca
+// terminavam: o teste de lado é feito 4px acima do pé, então com a cabeça
+// encostada embaixo da QUINA de uma parede (ex.: o muro suspenso da Fase 2),
+// essa sonda "bate" na quina atrás do jogador enquanto ele anda pro outro
+// lado — e o while saía andando atrás de uma parede que não existe naquela
+// direção, pra sempre: o jogo congelava. Achado em simulação.
+// Com o limite o resultado é idêntico em todo caso normal (se a parede está
+// a menos de |hsp| pixels, é achada em no máximo |hsp| passos); no caso
+// ruim o jogador só não anda naquele frame.
+if (place_meeting(x + hsp, y - 4, oGround) || place_meeting(x + hsp, y - 4, oWall)) {
+    repeat (ceil(abs(hsp))) {
+        if (place_meeting(x + sign(hsp), y - 4, oGround) || place_meeting(x + sign(hsp), y - 4, oWall)) break;
+>>>>>>> Stashed changes
         x += sign(hsp);
     }
     hsp = 0;
@@ -396,7 +492,12 @@ if (place_meeting(x + hsp, y - 4, oGround) || place_meeting(x + hsp, y - 4, oWal
 x += hsp;
 
 if (place_meeting(x, y + vsp, oGround) || place_meeting(x, y + vsp, oWall)) {
+<<<<<<< Updated upstream
     while (!(place_meeting(x, y + sign(vsp), oGround) || place_meeting(x, y + sign(vsp), oWall))) {
+=======
+    repeat (ceil(abs(vsp))) {   // com limite: veja o comentário da colisão de lado
+        if (place_meeting(x, y + sign(vsp), oGround) || place_meeting(x, y + sign(vsp), oWall)) break;
+>>>>>>> Stashed changes
         y += sign(vsp);
     }
     vsp = 0;

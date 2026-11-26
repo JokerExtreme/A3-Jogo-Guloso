@@ -42,6 +42,24 @@ jump_cut_multiplier = 0.5;
 max_jumps = 2;
 jump_count = 0;
 
+// Peça de sucata que o jogador está carregando na Fase 2 (uma por vez),
+// ou noone. Quem mexe nisso é o oSucata.
+carregando_sucata = noone;
+
+// ============================
+// ÁGUA (só visual)
+//
+// is_underwater é o nome que o Draw_0 já usava pra pintar o player de
+// verde e soltar bolhas embaixo d'água. O visual estava pronto, só
+// faltava alguém criar e manter a variável — quem mantém é o Step.
+//
+// A FÍSICA de natação foi retirada: o lago da Room1 cobre o corredor
+// que leva ao boss, e nadar ali travava a fase. Dentro do lago o
+// movimento é o normal.
+// ============================
+is_underwater  = false;   // está submerso neste frame?
+was_underwater = false;   // estava no frame passado? (pra ver entrada/saída)
+
 // ============================
 // DASH
 // ============================
@@ -57,6 +75,18 @@ dash_dir_x = 0;
 dash_dir_y = 0;
 dash_invuln_time = 40; // 0.5s a 60fps
 invuln_timer = 0;
+<<<<<<< Updated upstream
+=======
+
+// Quem calcula isto é o Step ("is_invincible = (invuln_timer > 0)"), mas
+// ele só chega lá DEPOIS do bloco que trava o jogador em diálogo/cutscene
+// — e esse bloco dá exit. Quando a fase começa já com uma cutscene no ar,
+// o Draw acontecia antes do Step chegar na linha, e o jogo caía dizendo
+// que is_invincible não existia. Toda variável que o Draw lê precisa
+// existir desde o Create; as irmãs dela (is_dashing, is_attacking,
+// is_throwing) já estavam aqui, só esta tinha ficado de fora.
+is_invincible = false;
+>>>>>>> Stashed changes
 // --- AFTERIMAGE (rastro do dash) ---
 afterimage_timer = 0;
 afterimage_interval = 2; // cria uma cópia a cada N frames durante o dash
@@ -167,7 +197,11 @@ knockback_force = 6;
 weapon_ui_slot_size = 60;
 weapon_ui_spacing = 8;
 weapon_ui_x = 20;
+<<<<<<< Updated upstream
 weapon_ui_y = 150;          // ajusta pra não bater na barra de vida/dash
+=======
+weapon_ui_y = 100;          // ajusta pra não bater na barra de vida/dash
+>>>>>>> Stashed changes
 
 weapon_ui_bg_color = c_black;
 weapon_ui_bg_alpha = 0.5;
