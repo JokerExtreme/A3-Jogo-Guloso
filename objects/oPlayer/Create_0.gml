@@ -43,6 +43,10 @@ jump_cut_multiplier = 0.5;
 max_jumps = 2;
 jump_count = 0;
 
+// Peça de sucata que o jogador está carregando na Fase 2 (uma por vez),
+// ou noone. Quem mexe nisso é o oSucata.
+carregando_sucata = noone;
+
 // ============================
 // DASH
 // ============================

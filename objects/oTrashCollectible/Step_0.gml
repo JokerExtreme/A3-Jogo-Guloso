@@ -29,6 +29,21 @@ if (place_meeting(x, y, oPlayer)) {
     if (instance_number(oTrashCollectible) == 0) {
         scr_grant_permanent_heart();
 
+        // ---------------------------------------------------------
+        //  MARCA A FASE COMO "LIXO TODO COLETADO".
+        //
+        //  Este flag é o que libera os bônus contra o Cagliostro, lá
+        //  no oPlayerWeaponProjectile/Step_0:
+        //    - fase1 completa -> o arpão quebra a fumaça dele
+        //    - fase2 completa -> a tesoura corta o chapéu dele
+        //
+        //  Sem esta marcação os dois bônus nunca ligam, porque em
+        //  nenhum outro lugar o flag virava true.
+        //
+        //  O scr_reiniciar_fase() desmarca de novo se o jogador
+        //  morrer e refizer a fase — é de propósito: o prêmio é de
+        //  quem terminou a fase, não de quem só passou por ela.
+        // ---------------------------------------------------------
         if (room == Room1) {
             global.fase1_collectibles_complete = true;
         } else if (room == Fase2) {
@@ -39,7 +54,6 @@ if (place_meeting(x, y, oPlayer)) {
         repeat (20) {
             var _p2 = instance_create_depth(oPlayer.x, oPlayer.y - 20, oPlayer.depth, oHitParticle);
             var _ang2 = random(360);
-            _p2.dir_x = lengthdir_x(1, _ang2) * random_range(1, 2.5);
             _p2.dir_x = lengthdir_x(1, _ang2) * random_range(1, 2.5);
             _p2.dir_y = lengthdir_y(1, _ang2) * random_range(1, 2.5);
             _p2.color = c_yellow;

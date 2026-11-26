@@ -48,7 +48,15 @@ function scr_reiniciar_fase() {
     } else if (room == Fase2) {
         global.fase2_pollution_pct = 100;
         global.fase2_collectibles_complete = false;
+        // O puzzle das sucatas recomeça do zero. As peças e a máquina são
+        // instâncias da sala, então o room_restart() lá embaixo devolve
+        // tudo pro lugar (e a máquina sorteia uma ordem nova); aqui só
+        // zera o contador do HUD e o prêmio, que é de quem RESOLVEU.
+        global.fase2_sucata_entregue    = 0;
+        global.escudo_vento_conquistado = false;
     }
+    // Na Fase2Boss o escudo NÃO é zerado: foi conquistado na Fase 2, e o
+    // oGameController cria ele de novo, com 3 cargas, a cada tentativa.
 
     // ---- o que NÃO se mexe ----
     // global.owned_weapons e global.current_weapon_index ficam
@@ -92,6 +100,8 @@ function scr_voltar_ao_menu() {
     global.fase2_pollution_pct  = 100;
     global.fase1_collectibles_complete = false;
     global.fase2_collectibles_complete = false;
+    global.fase2_sucata_entregue       = 0;
+    global.escudo_vento_conquistado    = false;
 
     instance_activate_all();
     room_goto(rm_menu);

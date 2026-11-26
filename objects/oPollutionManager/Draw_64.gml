@@ -21,7 +21,17 @@ draw_set_color(c_white);
 draw_rectangle(bar_x, bar_y, bar_x + bar_width, bar_y + bar_height, true);
 
 // Texto dentro da própria barra, usando a mesma fonte do menu.
-var _label = "POLUICAO " + string(round(global.pollution_pct)) + "%";
+// Na Fase 2 a barra mede o puzzle das esteiras, então ela mostra quantas
+// peças de sucata já entraram na máquina. Pro jogador isso é mais claro
+// que uma porcentagem: diz o que ainda falta fazer.
+var _label;
+if (tracked_room == Fase2) {
+    var _entregues = variable_global_exists("fase2_sucata_entregue")
+        ? global.fase2_sucata_entregue : 0;
+    _label = "SUCATA " + string(_entregues) + "/" + string(max(total_collectibles, 1));
+} else {
+    _label = "POLUICAO " + string(round(global.pollution_pct)) + "%";
+}
 var _text_x = bar_x + bar_width * 0.5;
 var _text_y = bar_y + bar_height * 0.5;
 

@@ -40,6 +40,9 @@ if (room == BossRoom) {
 
     draw_self();
 
+    // Plataforma sem tile por cima? Desenha a ilha (scr_plataforma).
+    scr_plataforma_ilha_se_faltar_tile();
+
     // Coroa em formato de cogumelo, inspirada no efeito enviado: a agua abre
     // para os lados quando encontra a plataforma e respinga nas extremidades.
     draw_set_alpha(0.74);

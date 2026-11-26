@@ -72,3 +72,13 @@ if (room == Fase2
 && !instance_exists(oPhase2Landing)) {
     instance_create_depth(0, 0, -9998, oPhase2Landing);
 }
+
+// Escudo de vento: prêmio do puzzle das sucatas da Fase 2. Criado de novo
+// a cada entrada na sala do Cagliostro, então recarrega as 3 cargas em
+// cada nova tentativa contra ele.
+if (room == Fase2Boss
+&&  variable_global_exists("escudo_vento_conquistado")
+&&  global.escudo_vento_conquistado
+&& !instance_exists(oEscudoVento)) {
+    instance_create_depth(0, 0, -50, oEscudoVento);
+}
